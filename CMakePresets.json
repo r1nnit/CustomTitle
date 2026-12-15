@@ -53,11 +53,7 @@
           "binaryDir": "${sourceDir}/build/ninja/clang-cl-release",
           "cacheVariables": {
             "CMAKE_BUILD_TYPE": "RelWithDebInfo",
-            "VCPKG_CHAINLOAD_TOOLCHAIN_FILE": "${sourceDir}/cmake/toolchains/clang-cl-cross.cmake",
-            "VCPKG_TARGET_TRIPLET": "x64-windows-static",
-            "VCPKG_OVERLAY_TRIPLETS": "${sourceDir}/triplets",
-            "VCPKG_INSTALL_OPTIONS": "--allow-unsupported",
-            "VCPKG_APPLOCAL_DEPS": "OFF"
+            "CMAKE_TOOLCHAIN_FILE": "${sourceDir}/cmake/toolchains/clang-cl-cross.cmake"
           }
         }
     ],

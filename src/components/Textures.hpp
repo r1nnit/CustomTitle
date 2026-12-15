@@ -1,15 +1,20 @@
 #pragma once
 #include "pch.h"
 #include "Component.hpp"
-#include <stb_image.h>
 #include <string_view>
+
+// clang's cpuid.h defines a 5-arg __cpuid macro that shadows MSVC's __cpuid(int[4], int)
+#ifdef __cpuid
+#undef __cpuid
+#endif
+#include <stb_image.h>
 
 namespace stb {
 	inline void StbiFree(void *ptr) { free(ptr); }
 }
 
 struct CustomImageData {
-	std::unique_ptr<stbi_uc, decltype(&stb::StbiFree)> pixelData = {nullptr, stb::StbiFree};
+	std::unique_ptr<stbi_uc, decltype(&stb::StbiFree)> pixelData = { nullptr, stb::StbiFree };
 	uint32_t                                           width     = 0;
 	uint32_t                                           height    = 0;
 	uint8_t                                            channels  = 4; // RGBA
@@ -44,7 +49,8 @@ private:
 	fs::path m_iconCustomizationsJson;
 
 	static constexpr std::array<std::string_view, 8> m_iconNames = {
-	    "Bronze", "Silver", "Gold", "Platinum", "Diamond", "Champion", "Grand Champion", "Supersonic Legend"};
+		"Bronze", "Silver", "Gold", "Platinum", "Diamond", "Champion", "Grand Champion", "Supersonic Legend"
+	};
 	std::array<IconCustomizationState, 8> m_iconCustomizations;
 	std::map<std::string, fs::path>       m_images;
 

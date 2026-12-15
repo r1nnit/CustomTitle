@@ -105,7 +105,8 @@ set(KIERO_SRC
 
 add_link_options(/DEBUG /INCREMENTAL:NO /OPT:REF /OPT:ICF)
 
-add_compile_options(${compile_options})
+# add_compile_options(${compile_options})
+add_compile_options("$<$<COMPILE_LANGUAGE:CXX>:${compile_options}>")
 add_compile_definitions(UNICODE _UNICODE USE_PCH)
 
 if (CMAKE_SIZEOF_VOID_P EQUAL 4)
@@ -115,15 +116,35 @@ if (CMAKE_SIZEOF_VOID_P EQUAL 4)
   )
 endif()
 
-find_package(DirectXTex CONFIG REQUIRED)
-# find_package(minhook CONFIG REQUIRED) # <-- doesn't work, GPT says its due to a broken port
-
-# so... we do this instead
-add_library(minhook::minhook UNKNOWN IMPORTED)
-set_target_properties(minhook::minhook PROPERTIES
-  IMPORTED_LOCATION "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/lib/minhook.x64.lib"
-  INTERFACE_INCLUDE_DIRECTORIES "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/include"
+# --- MinHook: 4 small C files, just build them directly ---
+set(MINHOOK_DIR "${EXTERNAL_DIR}/minhook")
+add_library(minhook STATIC
+    ${MINHOOK_DIR}/src/buffer.c
+    ${MINHOOK_DIR}/src/hook.c
+    ${MINHOOK_DIR}/src/trampoline.c
+    ${MINHOOK_DIR}/src/hde/hde64.c
 )
+target_include_directories(minhook PUBLIC ${MINHOOK_DIR}/include)
+
+# --- DirectXTex: build in-tree, only the lib ---
+set(BUILD_TOOLS OFF CACHE BOOL "" FORCE)
+set(BUILD_SAMPLE OFF CACHE BOOL "" FORCE)
+set(BUILD_DX12 OFF CACHE BOOL "" FORCE)
+set(BUILD_DX11 OFF CACHE BOOL "" FORCE)
+set(BC_USE_OPENMP OFF CACHE BOOL "" FORCE)
+add_subdirectory(${EXTERNAL_DIR}/DirectXTex EXCLUDE_FROM_ALL)
+
+# suppress Clang-specific warnings about 3rd party code
+if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+    target_compile_options(DirectXTex PRIVATE
+        -Wno-lifetime-safety-intra-tu-suggestions
+        -Wno-lifetime-safety-intra-tu-constructor-suggestions
+        -Wno-lifetime-safety-invalidation
+        -Wno-dangling-assignment-gsl
+        -Wno-microsoft-cast
+    )
+endif()
+
 
 add_library(${PROJECT_NAME}
     SHARED
@@ -153,8 +174,8 @@ target_include_directories(${PROJECT_NAME}
 
 target_link_libraries(${PROJECT_NAME} PRIVATE
     ${CMAKE_SOURCE_DIR}/external/BMSDK/lib/pluginsdk.lib
-    Microsoft::DirectXTex
-    minhook::minhook
+    DirectXTex
+    minhook
 )
 
 # use selective export handling instead of exporting all symbols
