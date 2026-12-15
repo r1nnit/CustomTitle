@@ -18,3 +18,9 @@
 	path = external/ModUtils
 	url = https://github.com/smallest-cock/ModUtils.git
 	branch = main
+[submodule "external/minhook"]
+	path = external/minhook
+	url = https://github.com/TsudaKageyu/minhook
+[submodule "external/DirectXTex"]
+	path = external/DirectXTex
+	url = https://github.com/microsoft/DirectXTex
