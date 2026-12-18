@@ -72,6 +72,9 @@ jobs:
       - name: 🍆 Initialize submodules
         run: ./scripts/init-submodules.bat
 
+      - name: 📦 Fetch DirectXTex and MinHook (the init script leaves them out)
+        run: git submodule update --init --depth 1 external/DirectXTex external/minhook
+
       - name: 🪟 Set up MSVC
         uses: ilammy/msvc-dev-cmd@v1
 
