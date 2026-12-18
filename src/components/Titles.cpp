@@ -417,6 +417,24 @@ void TitlesComponent::updateGameTitleAppearances(UTitleConfig_X *config, bool fo
 	}
 
 	LOG("Stored appearance of {} game titles", m_gameTitles.size());
+
+	// r1nnit's private build: every title id in the game's config, with its text and colours, to title_ids.txt in the
+	// plugin's data folder (for the RL Career Hub Career Mode Modifier's Grand Slam title look)
+	try {
+		fs::create_directories(m_pluginFolder);
+		std::ofstream out(m_pluginFolder / "title_ids.txt", std::ios::trunc);
+		if (out) {
+			out << "id\ttext\ttextColor\tglowColor\n";
+			for (const FPlayerTitleData &td : config->Titles) {
+				TitleAppearance look(td);
+				out << td.Id.ToString() << '\t' << look.getText() << '\t' << Colors::fcolorToHexRGBA(look.getTextFColor()) << '\t'
+				    << Colors::fcolorToHexRGBA(look.getGlowFColor()) << '\n';
+			}
+			LOG("Wrote {} title ids to title_ids.txt", config->Titles.size());
+		}
+	} catch (...) {
+		LOG("Could not write title_ids.txt");
+	}
 }
 
 void TitlesComponent::refreshPriTitlePresets(AGFxHUD_TA *hud) {

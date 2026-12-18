@@ -1,6 +1,9 @@
 # Changelog
 
 
+## v1.1.19-ids
+- Private build: writes every game title id, text and colours to title_ids.txt in the plugin's data folder
+
 ## v1.1.19
 - Updated internal SDK to match latest RL version (v2.78)
 
